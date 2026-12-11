@@ -12,8 +12,8 @@ importers:
         specifier: ^2.14.0
         version: 2.14.0
       '@maplibre/maplibre-gl-style-spec':
-        specifier: ^26.2.1
-        version: 26.2.1
+        specifier: ^27.2.0
+        version: 27.2.0
       '@nats-io/nats-core':
         specifier: ^3.4.0
         version: 3.4.0
@@ -410,6 +410,10 @@ packages:
 
   '@maplibre/maplibre-gl-style-spec@26.2.1':
     resolution: {integrity: sha512-QFKCXkOeSzOr8jF75jm6kySOg+dUvOehPhRi68gcOYPHb7U5JloUq0dJW0Y5/fZV8ygfT0Vp2RWodvq+fyxFWA==}
+    hasBin: true
+
+  '@maplibre/maplibre-gl-style-spec@27.2.0':
+    resolution: {integrity: sha512-TSBYnB2VuT2NLZ9OUYwBPt8y4msL4eO2ZKfa/+Fs9xGUOUBVfwmUH+lBAHUwAV1Xtx6GBk99C6RtP9owuhyPrg==}
     hasBin: true
 
   '@maplibre/mlt@1.1.12':
@@ -2268,6 +2272,15 @@ snapshots:
       sort-object: 3.0.3
 
   '@maplibre/maplibre-gl-style-spec@26.2.1':
+    dependencies:
+      '@mapbox/jsonlint-lines-primitives': 2.0.3
+      '@mapbox/unitbezier': 1.0.0
+      json-stringify-pretty-compact: 4.0.0
+      minimist: 1.2.8
+      quickselect: 3.0.0
+      tinyqueue: 3.0.0
+
+  '@maplibre/maplibre-gl-style-spec@27.2.0':
     dependencies:
       '@mapbox/jsonlint-lines-primitives': 2.0.3
       '@mapbox/unitbezier': 1.0.0
