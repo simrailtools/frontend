@@ -1,9 +1,9 @@
 import type { FC } from "react";
-import type { JourneyEventDto, JourneyStopInfoDto } from "@/api/rest";
+import type { JourneyEvent, PassengerStop } from "@/api/rest/model";
 
-const formatPlatformInfo = (platformInfo: JourneyStopInfoDto) => `P: ${platformInfo.platform} T: ${platformInfo.track}`;
+const formatPlatformInfo = (platformInfo: PassengerStop) => `P: ${platformInfo.platform} T: ${platformInfo.track}`;
 
-export const JourneyStopPlatform: FC<{ event: JourneyEventDto; departureConfirmed: boolean }> = ({
+export const JourneyStopPlatform: FC<{ event: JourneyEvent; departureConfirmed: boolean }> = ({
   event,
   departureConfirmed,
 }) => {

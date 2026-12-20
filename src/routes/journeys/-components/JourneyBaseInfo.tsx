@@ -1,17 +1,17 @@
 import type { FC, PropsWithChildren } from "react";
-import type { JourneyDto, JourneyEventDto, VehicleSequenceDto } from "@/api/rest";
+import type { Journey, JourneyEvent, VehicleSequence } from "@/api/rest/model";
 import { Heading } from "@/components/Heading.tsx";
 
 type JourneyBaseInfoProps = {
-  journey: JourneyDto;
-  composition: VehicleSequenceDto | undefined;
+  journey: Journey;
+  composition: VehicleSequence | undefined;
   timeFormatter: (isoTime: string) => string;
 };
 
-const findLastPlayableEvent = (events: JourneyEventDto[]) => {
+const findLastPlayableEvent = (events: JourneyEvent[]) => {
   for (let index = events.length - 1; index >= 0; index--) {
     const event = events[index];
-    if (event.stopPlace.inPlayableBorder) {
+    if (event.point.playable) {
       return event;
     }
   }
@@ -37,13 +37,11 @@ export const JourneyBaseInfo: FC<JourneyBaseInfoProps> = ({ journey, composition
   const lastEvent = journey.events[journey.events.length - 1];
 
   // first and last event of journey in playable border
-  const firstPlayableEvent = journey.events.find(event => event.stopPlace.inPlayableBorder);
+  const firstPlayableEvent = journey.events.find(event => event.point.playable);
   const lastPlayableEvent = findLastPlayableEvent(journey.events);
 
   // find the maximum speed of the train long the events
-  const vMax = Math.max(
-    ...journey.events.filter(event => event.transport.maxSpeed > 0).map(event => event.transport.maxSpeed),
-  );
+  const vMax = Math.max(...journey.events.filter(event => event.maxSpeed > 0).map(event => event.maxSpeed));
 
   // resolve information about vehicle composition
   const tractionUnit = composition?.vehicles.at(0);
@@ -63,10 +61,10 @@ export const JourneyBaseInfo: FC<JourneyBaseInfoProps> = ({ journey, composition
         {/* Train Category, Number, Line, Label */}
         <div className={"flex flex-row space-x-1 text-lg"}>
           <p>
-            {firstEvent.transport.category} {firstEvent.transport.number}
+            {journey.transport.category} {journey.transport.number}
           </p>
-          {firstEvent.transport.line != null && <p>({firstEvent.transport.line})</p>}
-          {firstEvent.transport.label != null && <p>"{firstEvent.transport.label}"</p>}
+          {journey.transport.line !== undefined && <p>({journey.transport.line})</p>}
+          {journey.transport.label !== undefined && <p>"{journey.transport.label}"</p>}
         </div>
 
         {/* Journey Max Speed */}
@@ -83,7 +81,7 @@ export const JourneyBaseInfo: FC<JourneyBaseInfoProps> = ({ journey, composition
               <InfoLine display={"Traction Unit"}>
                 <p>
                   {tractionUnit.railcar.displayName}
-                  {tractionUnit.railcar.name != null && <> "{tractionUnit.railcar.name}"</>}
+                  {tractionUnit.railcar.name !== undefined && <> "{tractionUnit.railcar.name}"</>}
                 </p>
               </InfoLine>
               <InfoLine display={"Wagon Count"}>
@@ -106,13 +104,13 @@ export const JourneyBaseInfo: FC<JourneyBaseInfoProps> = ({ journey, composition
         {/* Full/Playable Journey Route Parts */}
         <InfoLine display={"Full"}>
           <p>
-            {firstEvent.stopPlace.name} &#8614; {lastEvent.stopPlace.name}
+            {firstEvent.point.name} &#8614; {lastEvent.point.name}
           </p>
         </InfoLine>
         {firstPlayableEvent !== undefined && lastPlayableEvent !== undefined && (
           <InfoLine display={"Playable"}>
             <p>
-              {firstPlayableEvent.stopPlace.name} &#8614; {lastPlayableEvent.stopPlace.name}
+              {firstPlayableEvent.point.name} &#8614; {lastPlayableEvent.point.name}
             </p>
           </InfoLine>
         )}
@@ -120,7 +118,7 @@ export const JourneyBaseInfo: FC<JourneyBaseInfoProps> = ({ journey, composition
         {/* Display Scheduled/Actual Arrival/Departure Time */}
         <div className={"flex flex-row space-x-3"}>
           {/* Actual or Scheduled Departure Time */}
-          {journey.firstSeenTime != null && (
+          {journey.firstSeenTime !== undefined && (
             <InfoLine display={"Departed"}>
               <p>{timeFormatter(journey.firstSeenTime)}</p>
             </InfoLine>
@@ -131,7 +129,7 @@ export const JourneyBaseInfo: FC<JourneyBaseInfoProps> = ({ journey, composition
             </InfoLine>
           )}
 
-          {journey.lastSeenTime != null && (
+          {journey.lastSeenTime !== undefined && (
             <InfoLine display={"Arrived"}>
               <p>{timeFormatter(journey.lastSeenTime)}</p>
             </InfoLine>

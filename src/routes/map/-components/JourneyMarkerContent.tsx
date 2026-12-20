@@ -1,12 +1,12 @@
 import { type FC, memo } from "react";
-import type { SimRailUserDto } from "@/api/rest";
+import type { UserDetails } from "@/api/rest/model";
 import { MapTooltip } from "@/routes/map/-components/MapTooltip.tsx";
 import { UserIcon } from "@/routes/map/-components/UserIcon.tsx";
 
 type JourneyMarkerContentProps = {
   hasUser: boolean;
   userInfoLoading: boolean;
-  userInfo: SimRailUserDto | undefined;
+  userInfo: UserDetails | undefined;
   transportCategory: string;
   transportNumber: string;
 };

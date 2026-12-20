@@ -1,5 +1,5 @@
 import { type FC, useMemo, useState } from "react";
-import type { SimRailUserDto } from "@/api/rest";
+import type { UserDetails } from "@/api/rest/model";
 import errorIcon from "@/assets/icons/error.svg";
 import personOffIcon from "@/assets/icons/person_off.svg";
 import refreshIcon from "@/assets/icons/refresh.svg";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils.ts";
 type UserIconProps = {
   hasUser: boolean;
   userInfoLoading: boolean;
-  userInfo: SimRailUserDto | undefined;
+  userInfo: UserDetails | undefined;
   className?: string;
 };
 
@@ -29,7 +29,7 @@ const resolveUserIconImageAttributes = (
   hasUser: boolean,
   isLoading: boolean,
   hasLoadError: boolean,
-  userInfo: SimRailUserDto | undefined,
+  userInfo: UserDetails | undefined,
 ): ImageAttributes => {
   if (!hasUser) {
     return { src: personOffIcon, alt: "Bot Icon", className: "p-1" };

@@ -1,11 +1,11 @@
 import { DateTime } from "luxon";
 import { type FC, useEffect, useState } from "react";
-import type { PointInfoDto, SimRailServerDto } from "@/api/rest";
+import type { Point, Server } from "@/api/rest/model";
 import { cn } from "@/lib/utils.ts";
 
 type BoardHeaderProps = {
-  point: PointInfoDto;
-  server: SimRailServerDto;
+  point: Point;
+  server: Server;
 };
 
 export const BoardHeader: FC<BoardHeaderProps> = ({ point, server }) => {

@@ -1,10 +1,10 @@
 import type { FC } from "react";
-import type { BoardViaEventDto } from "@/api/rest";
+import type { BoardViaEvent } from "@/api/rest/model";
 import { cn } from "@/lib/utils.ts";
 
 type BoardDestinationInfoProps = {
   currentPointName: string;
-  via: BoardViaEventDto[];
+  via: BoardViaEvent[];
 };
 
 export const BoardDestinationInfo: FC<BoardDestinationInfoProps> = ({ currentPointName, via }) => {
@@ -28,8 +28,8 @@ export const BoardDestinationInfo: FC<BoardDestinationInfoProps> = ({ currentPoi
  * indicating if the destination is scheduled, canceled or additional.
  * @param via the via events of the board entry to find the destination of.
  */
-const findDestination = (via: BoardViaEventDto[]): [string | null, "schedule" | "additional" | "canceled"] => {
-  const viaWithPassengerChange = via.filter(entry => entry.passengerChange);
+const findDestination = (via: BoardViaEvent[]): [string | null, "schedule" | "additional" | "canceled"] => {
+  const viaWithPassengerChange = via.filter(entry => entry.passengerStop);
   const relevantVia = viaWithPassengerChange.length ? viaWithPassengerChange : via;
 
   const destination = relevantVia.slice(-1)[0];

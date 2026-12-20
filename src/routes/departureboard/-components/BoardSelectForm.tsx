@@ -1,9 +1,9 @@
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type FC, useEffect, useState } from "react";
-import type { PointInfoDto, SimRailServerDto } from "@/api/rest";
-import { findPointByNameOptions, listServersOptions } from "@/api/rest/@tanstack/react-query.gen.ts";
+import { getListServersQueryOptions, getSearchPointsQueryOptions } from "@/api/rest/endpoints.ts";
+import type { Point, Server } from "@/api/rest/model";
 import { Button } from "@/components/form/Button.tsx";
 import { RangeInput } from "@/components/form/RangeInput.tsx";
 import { SelectInput } from "@/components/form/SelectInput.tsx";
@@ -19,8 +19,8 @@ type BoardSelectFormProps = {
 };
 
 type BoardSelectFormFields = {
-  point?: PointInfoDto;
-  server?: SimRailServerDto;
+  point?: Point;
+  server?: Server;
   timeSpan: number;
   onlyPassengerTrains: boolean;
   sortOrder: "schedule" | "realtime";
@@ -48,7 +48,7 @@ export const BoardSelectForm: FC<BoardSelectFormProps> = ({ timeSpan, onlyPassen
       }),
   });
 
-  const selectedPoint = useStore(form.store, state => state.values.point);
+  const selectedPoint = useSelector(form.store, state => state.values.point);
   const [pointInputValue, setPointInputValue] = useState("");
   const [pointSearchTerm, setPointSearchTerm] = useState(pointInputValue);
   const [showPointSuggestions, setShowPointSuggestions] = useState(false);
@@ -64,12 +64,12 @@ export const BoardSelectForm: FC<BoardSelectFormProps> = ({ timeSpan, onlyPassen
   }, [pointInputValue]);
 
   const { data: pointSuggestions = [] } = useQuery({
-    ...findPointByNameOptions({ path: { searchQuery: pointSearchTerm }, query: { limit: 10 } }),
+    ...getSearchPointsQueryOptions({ query: pointSearchTerm.trim().slice(0, 35), limit: 10 }),
     placeholderData: prev => prev,
-    enabled: showPointSuggestions && pointSearchTerm.length >= 3,
+    enabled: showPointSuggestions && pointSearchTerm.trim().length >= 3,
   });
   const { data: servers } = useQuery({
-    ...listServersOptions({ query: { includeOffline: true } }),
+    ...getListServersQueryOptions(),
   });
 
   if (!servers) {
@@ -86,7 +86,7 @@ export const BoardSelectForm: FC<BoardSelectFormProps> = ({ timeSpan, onlyPassen
           onSubmit={event => {
             event.preventDefault();
             event.stopPropagation();
-            form.handleSubmit().catch();
+            form.handleSubmit().catch(console.error);
           }}
         >
           <div className={"flex flex-col space-y-4 mt-6"}>
@@ -110,7 +110,7 @@ export const BoardSelectForm: FC<BoardSelectFormProps> = ({ timeSpan, onlyPassen
                     <option value={""} disabled={true}>
                       Select Server...
                     </option>
-                    {servers
+                    {[...servers]
                       .sort((left, right) => left.code.localeCompare(right.code))
                       .map(server => (
                         <option key={server.id} value={server.id}>

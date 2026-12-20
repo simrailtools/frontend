@@ -1,13 +1,13 @@
 import type { FC } from "react";
-import type { JourneyEventDto } from "@/api/rest";
+import type { JourneyEvent } from "@/api/rest/model";
 import { cn } from "@/lib/utils.ts";
 
 type JourneyTimelineMarkerProps = {
-  arrival?: JourneyEventDto;
-  departure?: JourneyEventDto;
+  arrival?: JourneyEvent;
+  departure?: JourneyEvent;
 };
 
-const eventTimeStatus = (arrival?: JourneyEventDto, departure?: JourneyEventDto) => {
+const eventTimeStatus = (arrival?: JourneyEvent, departure?: JourneyEvent) => {
   // check if the event is happening now
   if (
     arrival &&

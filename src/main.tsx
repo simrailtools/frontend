@@ -23,7 +23,9 @@ const router = createRouter({
   defaultPreload: "intent",
   defaultPreloadStaleTime: 0,
   defaultPendingComponent: Throbber,
-  defaultErrorComponent: ({ error }) => <ErrorDisplay errorMessage={error.message} />,
+  defaultErrorComponent: ({ error }) => (
+    <ErrorDisplay errorMessage={error instanceof Error ? error.message : String(error)} />
+  ),
 });
 
 /**

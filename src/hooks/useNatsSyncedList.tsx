@@ -137,7 +137,7 @@ export const useNatsSyncedList = <TBase, TUpdateFrame, TRemoveFrame>({
       // fetch the base data from the backend and add it to the map if the data is still pending when received
       markAsPending(id, frame, ts);
       queryClient
-        .fetchQuery({
+        .query({
           queryKey: ["nats-synced-base", key, id],
           queryFn: () => baseDataLoader(id),
         })
@@ -150,6 +150,7 @@ export const useNatsSyncedList = <TBase, TUpdateFrame, TRemoveFrame>({
           dataRef.current.set(id, { base, live: pending.frame, ts: pending.ts });
           queueMapUpdate();
         })
+        .catch(error => console.error(`Unable to load base data of ${key} entry ${id}`, error))
         .finally(() => pendingRef.current.delete(id));
     });
 

@@ -1,5 +1,4 @@
-import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
-import type { RasterSourceSpecification } from "react-map-gl/maplibre";
+import type { RasterSourceSpecification, StyleSpecification } from "react-map-gl/maplibre";
 import { safeExternalUrlTag } from "@/lib/urlFactory.ts";
 
 /**

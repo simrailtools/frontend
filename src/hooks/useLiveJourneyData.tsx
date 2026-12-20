@@ -7,13 +7,14 @@ import {
   JourneyUpdateFrameSchema,
   UserPlatform,
 } from "@/api/proto/event_bus_pb.ts";
-import { findJourneyById, type JourneyTransportSummaryDto, listActiveJourneys } from "@/api/rest";
+import { getJourney, listActiveJourneys } from "@/api/rest/endpoints.ts";
+import type { JourneyTransport } from "@/api/rest/model";
 import { useNatsSyncedList } from "@/hooks/useNatsSyncedList";
 
 /**
  * Terminal stop place data of a journey.
  */
-export type JourneyTerminalStopPlace = {
+type JourneyTerminalStopPlace = {
   id: string;
   name: string;
 };
@@ -24,7 +25,7 @@ export type JourneyTerminalStopPlace = {
 export type JourneyBaseData = {
   origin: JourneyTerminalStopPlace;
   destination: JourneyTerminalStopPlace;
-  transport: JourneyTransportSummaryDto;
+  transport: JourneyTransport;
 };
 
 export const useLiveJourneyData = (serverId: string, journeyId?: string) => {
@@ -35,44 +36,44 @@ export const useLiveJourneyData = (serverId: string, journeyId?: string) => {
   );
 
   const snapshotLoader = useCallback(async (): Promise<[JourneyBaseData, JourneyUpdateFrame][]> => {
-    const journeys = await listActiveJourneys({ query: { serverId } });
-    return (journeys ?? [])
-      .filter(journey => !journeyId || journey.journeyId === journeyId)
-      .map(journey => {
+    const activeJourneys = await listActiveJourneys({ serverId });
+    return activeJourneys
+      .filter(({ journey }) => !journeyId || journey.id === journeyId)
+      .map(({ journey, live }) => {
         const baseData: JourneyBaseData = {
           origin: {
-            id: journey.originEvent.stopPlace.id,
-            name: journey.originEvent.stopPlace.name,
+            id: journey.origin.point.id,
+            name: journey.origin.point.name,
           },
           destination: {
-            id: journey.destinationEvent.stopPlace.id,
-            name: journey.destinationEvent.stopPlace.name,
+            id: journey.destination.point.id,
+            name: journey.destination.point.name,
           },
-          transport: journey.originEvent.transport,
+          transport: journey.transport,
         };
         const liveData = create(JourneyUpdateFrameSchema, {
           baseData: {
             timestamp: -1n,
           },
           ids: {
-            dataId: journey.journeyId,
+            dataId: journey.id,
             serverId: journey.serverId,
             foreignId: "",
           },
           journeyData: {
-            speed: journey.liveData.speed,
+            speed: live.speed,
             position: {
-              latitude: journey.liveData.position.latitude,
-              longitude: journey.liveData.position.longitude,
+              latitude: live.position.latitude,
+              longitude: live.position.longitude,
             },
-            driver: journey.liveData.driver && {
-              id: journey.liveData.driver.id,
-              platform: UserPlatform[journey.liveData.driver.platform],
+            driver: live.driver && {
+              id: live.driver.id,
+              platform: UserPlatform[live.driver.platform],
             },
-            nextSignal: journey.liveData.nextSignal && {
-              name: journey.liveData.nextSignal.id,
-              distanceMeters: journey.liveData.nextSignal.distance,
-              maxSpeedKmh: journey.liveData.nextSignal.maxSpeed ?? undefined,
+            nextSignal: live.nextSignal && {
+              name: live.nextSignal.id,
+              distanceMeters: live.nextSignal.distance,
+              maxSpeedKmh: live.nextSignal.maxSpeed,
             },
             currentPointId: undefined,
           },
@@ -82,18 +83,19 @@ export const useLiveJourneyData = (serverId: string, journeyId?: string) => {
       });
   }, [journeyId, serverId]);
   const baseDataLoader = useCallback(async (id: string): Promise<JourneyBaseData> => {
-    const journey = await findJourneyById({ throwOnError: true, path: { id } });
-    const events = journey.events;
+    const journey = await getJourney(id);
+    const firstPoint = journey.events[0].point;
+    const lastPoint = journey.events[journey.events.length - 1].point;
     return {
       origin: {
-        id: events[0].stopPlace.id,
-        name: events[0].stopPlace.name,
+        id: firstPoint.id,
+        name: firstPoint.name,
       },
       destination: {
-        id: events[events.length - 1].stopPlace.id,
-        name: events[events.length - 1].stopPlace.id,
+        id: lastPoint.id,
+        name: lastPoint.name,
       },
-      transport: events[0].transport,
+      transport: journey.transport,
     };
   }, []);
 

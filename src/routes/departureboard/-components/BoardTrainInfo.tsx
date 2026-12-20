@@ -1,11 +1,11 @@
 import type { FC } from "react";
-import type { BoardTransportDto } from "@/api/rest";
+import type { JourneyTransport } from "@/api/rest/model";
 import { cn } from "@/lib/utils.ts";
 
 type BoardTrainInfoProps = {
   isFreight: boolean;
   isEventCancelled: boolean;
-  transport: BoardTransportDto;
+  transport: JourneyTransport;
 };
 
 export const BoardTrainInfo: FC<BoardTrainInfoProps> = ({ isFreight, isEventCancelled, transport }) => {
@@ -32,7 +32,7 @@ export const BoardTrainInfo: FC<BoardTrainInfoProps> = ({ isFreight, isEventCanc
  * Formats the train name to display based on the given transport.
  * @param transport the transport to format.
  */
-const formatTrainName = (transport: BoardTransportDto): string => {
+const formatTrainName = (transport: JourneyTransport): string => {
   if (transport.line) {
     // include line if given, e.g. 'RPJ S41 (40199)'
     return `${transport.category} ${transport.line} (${transport.number})`;

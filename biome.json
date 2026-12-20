@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.8/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -127,6 +127,16 @@
   "css": {
     "parser": {
       "tailwindDirectives": true
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "bracketSpacing": true
+    }
+  },
+  "markdown": {
+    "formatter": {
+      "enabled": false
     }
   }
 }

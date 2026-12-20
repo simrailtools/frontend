@@ -1,14 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { DateTime } from "luxon";
 import type { FC } from "react";
-import { type BoardEntryDto, listBoardDepartures, type PointInfoDto, type SimRailServerDto } from "@/api/rest";
+import { getListDeparturesQueryKey, listDepartures } from "@/api/rest/endpoints.ts";
+import type { BoardEntry as BoardEntryData, Point, Server } from "@/api/rest/model";
 import { Throbber } from "@/components/Throbber.tsx";
 import { BoardEntry } from "@/routes/departureboard/-components/BoardEntry.tsx";
 import { BoardTableHeading } from "@/routes/departureboard/-components/BoardTableHeading.tsx";
 
 type BoardEntryTableProps = {
-  server: SimRailServerDto;
-  point: PointInfoDto;
+  server: Server;
+  point: Point;
   timeSpan: number;
   onlyPassengerTrains: boolean;
   sortOrder: "schedule" | "realtime";
@@ -23,20 +24,19 @@ export const BoardEntryTable: FC<BoardEntryTableProps> = ({
 }) => {
   const { data: boardEntries, isLoading } = useQuery({
     queryFn: async ({ signal }) => {
-      const [timeStart, timeEnd] = getBoardFetchTimeRange(server, timeSpan);
-      return await listBoardDepartures({
-        query: {
+      const [from, to] = getBoardFetchTimeRange(server, timeSpan);
+      return await listDepartures(
+        {
           serverId: server.id,
           pointId: point.id,
-          timeStart,
-          timeEnd,
-          sortBy: sortOrder === "schedule" ? "SCHEDULED_TIME" : "REALTIME_TIME",
+          from,
+          to,
+          sort: sortOrder === "schedule" ? "SCHEDULED_TIME" : "REALTIME_TIME",
         },
-        signal,
-        throwOnError: true,
-      });
+        { signal },
+      );
     },
-    queryKey: [],
+    queryKey: [...getListDeparturesQueryKey(), server.id, point.id, timeSpan, sortOrder],
     refetchInterval: 15_000,
   });
   if (isLoading) {
@@ -58,7 +58,7 @@ export const BoardEntryTable: FC<BoardEntryTableProps> = ({
           })
           .filter(train => !onlyPassengerTrains || !train.isFreight)
           .map(train => (
-            <BoardEntry key={train.entry.journeyId} {...train} currentPoint={point} />
+            <BoardEntry key={train.entry.eventId} {...train} currentPoint={point} />
           ))}
       </ul>
     </div>
@@ -69,7 +69,7 @@ export const BoardEntryTable: FC<BoardEntryTableProps> = ({
  * Checks if the given board entry is a freight train.
  * @param entry the entry to check.
  */
-const isFreightTrain = (entry: BoardEntryDto) => {
+const isFreightTrain = (entry: BoardEntryData) => {
   const transportType = entry.transport.type;
   return (
     transportType === "MANEUVER_TRAIN" ||
@@ -85,7 +85,7 @@ const isFreightTrain = (entry: BoardEntryDto) => {
  * @param server the server to request the board of.
  * @param timeSpan the time span (in minutes) that should be requested.
  */
-const getBoardFetchTimeRange = (server: SimRailServerDto, timeSpan: number): [string, string] => {
+const getBoardFetchTimeRange = (server: Server, timeSpan: number): [string, string] => {
   const currentServerTime = DateTime.utc().plus({ hours: server.utcOffsetHours });
   const timeStart = currentServerTime.minus({ minutes: 5 });
   const timeEnd = currentServerTime.plus({ minutes: timeSpan });

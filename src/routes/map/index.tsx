@@ -2,15 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DateTime } from "luxon";
 import { type FC, useEffect, useState } from "react";
-import type { SimRailServerDto } from "@/api/rest";
-import { listServersOptions } from "@/api/rest/@tanstack/react-query.gen.ts";
+import { getListServersQueryOptions } from "@/api/rest/endpoints.ts";
+import type { Server } from "@/api/rest/model";
 import { BackgroundImage } from "@/components/BackgroundImage.tsx";
 import { cn } from "@/lib/utils.ts";
 import { ServerMapText } from "@/routes/map/-components/ServerMapText.tsx";
 
 export const Route = createFileRoute("/map/")({
-  loader: ({ context: { queryClient } }) =>
-    queryClient.ensureQueryData(listServersOptions({ query: { includeOffline: true } })),
+  loader: ({ context: { queryClient } }) => queryClient.query({ ...getListServersQueryOptions(), staleTime: "static" }),
   component: MapIndexComponent,
 });
 
@@ -18,18 +17,18 @@ export const Route = createFileRoute("/map/")({
  * Function to resolve the current date and time on a server.
  * @param server the server to resolve the time of.
  */
-const resolveServerTime = (server: SimRailServerDto) => DateTime.utc().plus({ hours: server.utcOffsetHours });
+const resolveServerTime = (server: Server) => DateTime.utc().plus({ hours: server.utcOffsetHours });
 
 function MapIndexComponent() {
   const { data } = useQuery({
-    ...listServersOptions({ query: { includeOffline: true } }),
+    ...getListServersQueryOptions(),
     refetchInterval: 30_000,
   });
   return (
     <BackgroundImage>
       <div className={"flex flex-col justify-center items-center min-h-dvh"}>
-        {data
-          ?.sort((left, right) => left.code.localeCompare(right.code, "en"))
+        {[...(data ?? [])]
+          .sort((left, right) => left.code.localeCompare(right.code, "en"))
           .map(server => (
             <ServerItem key={server.id} server={server} />
           ))}
@@ -38,7 +37,7 @@ function MapIndexComponent() {
   );
 }
 
-const ServerItem: FC<{ server: SimRailServerDto }> = ({ server }) => {
+const ServerItem: FC<{ server: Server }> = ({ server }) => {
   const [serverTime, setServerTime] = useState(() => resolveServerTime(server));
   useEffect(() => {
     const interval = setInterval(() => setServerTime(resolveServerTime(server)), 1000);
@@ -74,7 +73,7 @@ const ServerItem: FC<{ server: SimRailServerDto }> = ({ server }) => {
           />
         </span>
         <div className={"ml-2 font-bold"}>{server.code}</div>
-        {server.spokenLanguage != null && <div className={"ml-2"}>({server.spokenLanguage})</div>}
+        {server.language !== undefined && <div className={"ml-2"}>({server.language})</div>}
         <span className={"ml-auto text-sm font-semibold"}>{formattedServerTime}</span>
       </div>
       <ServerMapText scenery={server.scenery} />

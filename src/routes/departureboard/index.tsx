@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { findPointByIdOptions, findServerByIdOptions } from "@/api/rest/@tanstack/react-query.gen.ts";
+import { getGetPointQueryOptions, getGetServerQueryOptions } from "@/api/rest/endpoints.ts";
 import { BackgroundImage } from "@/components/BackgroundImage.tsx";
 import { BoardEntryTable } from "@/routes/departureboard/-components/BoardEntryTable.tsx";
 import { BoardHeader } from "@/routes/departureboard/-components/BoardHeader.tsx";
@@ -17,12 +17,12 @@ export const Route = createFileRoute("/departureboard/")({
   loaderDeps: ({ search: { serverId, pointId } }) => ({ serverId, pointId }),
   loader: async ({ context: { queryClient }, deps: { serverId, pointId } }) => {
     if (serverId && pointId) {
-      const server = await queryClient.ensureQueryData(findServerByIdOptions({ path: { id: serverId } }));
+      const server = await queryClient.query({ ...getGetServerQueryOptions(serverId), staleTime: "static" });
       if (!server) {
         throw new Error("The server of the requested board does not exist");
       }
 
-      const point = await queryClient.ensureQueryData(findPointByIdOptions({ path: { id: pointId } }));
+      const point = await queryClient.query({ ...getGetPointQueryOptions(pointId), staleTime: "static" });
       if (!point) {
         throw new Error("The requested point does not exist");
       }

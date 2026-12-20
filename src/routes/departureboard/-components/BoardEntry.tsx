@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import type { BoardEntryDto, PointInfoDto } from "@/api/rest";
+import type { BoardEntry as BoardEntryData, Point } from "@/api/rest/model";
 import { BoardDestinationInfo } from "@/routes/departureboard/-components/BoardDestinationInfo.tsx";
 import { BoardPlatformInfo } from "@/routes/departureboard/-components/BoardPlatformInfo.tsx";
 import { BoardTimeInfo } from "@/routes/departureboard/-components/BoardTimeInfo.tsx";
@@ -8,8 +8,8 @@ import { BoardViaInfo } from "@/routes/departureboard/-components/BoardViaInfo.t
 
 type BoardEntryProps = {
   isFreight: boolean;
-  entry: BoardEntryDto;
-  currentPoint: PointInfoDto;
+  entry: BoardEntryData;
+  currentPoint: Point;
 };
 
 export const BoardEntry: FC<BoardEntryProps> = ({ isFreight, entry, currentPoint }) => (

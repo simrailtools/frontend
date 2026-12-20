@@ -1,51 +1,29 @@
 import { useQuery } from "@tanstack/react-query";
-import type { GeoJSON, Position } from "geojson";
-import { type FC, memo, useMemo } from "react";
+import type { FeatureCollection } from "geojson";
+import { type FC, memo } from "react";
 import { Layer, Source } from "react-map-gl/maplibre";
-import { findMapPolylineByJourney } from "@/api/rest";
+import { getGetJourneyRouteQueryOptions } from "@/api/rest/endpoints.ts";
 
 export const JourneyPolyline: FC<{ journeyId: string }> = memo(({ journeyId }) => {
-  const { data } = useQuery({
-    queryKey: ["journey_polyline", journeyId],
-    queryFn: async ({ signal }) =>
-      await findMapPolylineByJourney({
-        path: {
-          id: journeyId,
-        },
-        query: {
-          includeCancelled: true,
-          includeAdditional: true,
-          allowFallbackComputation: true,
-        },
-        headers: {
-          Accept: "application/json",
-        },
-        signal,
-        throwOnError: true,
-      }),
-  });
-  const geoJson = useMemo((): GeoJSON | undefined => {
-    if (data) {
-      return {
-        type: "Feature",
-        properties: {},
-        geometry: {
-          type: "LineString",
-          coordinates: data.polyline.map((position): Position => [position.longitude, position.latitude]),
-        },
-      };
-    }
-  }, [data]);
+  const { data: route } = useQuery(
+    getGetJourneyRouteQueryOptions(journeyId, {
+      includeCancelled: true,
+      includeAdditional: true,
+      allowFallback: true,
+    }),
+  );
 
-  if (!geoJson) {
+  if (!route) {
     return null;
   }
 
+  const geoJson = route as unknown as FeatureCollection;
   return (
     <Source key={`jpls-${journeyId}`} id={`jpls-${journeyId}`} type={"geojson"} data={geoJson}>
       <Layer
         id={`jpll-${journeyId}`}
         type="line"
+        filter={["==", ["geometry-type"], "LineString"]}
         paint={{
           "line-width": 3,
           "line-color": "#2563eb",

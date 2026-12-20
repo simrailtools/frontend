@@ -1,17 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { DateTime } from "luxon";
-import type { JourneyEventDto } from "@/api/rest";
-import {
-  findJourneyByIdOptions,
-  findVehicleCompositionByJourneyIdOptions,
-} from "@/api/rest/@tanstack/react-query.gen.ts";
+import { getGetJourneyQueryOptions, getGetJourneyVehiclesQueryOptions } from "@/api/rest/endpoints.ts";
+import type { JourneyEvent } from "@/api/rest/model";
 import { JourneyBaseInfo } from "@/routes/journeys/-components/JourneyBaseInfo.tsx";
 import { JourneyStopItem } from "@/routes/journeys/-components/JourneyStopItem.tsx";
 
 export const Route = createFileRoute("/journeys/$journeyId")({
   loader: async ({ context: { queryClient }, params: { journeyId } }) => {
-    const journey = await queryClient.ensureQueryData(findJourneyByIdOptions({ path: { id: journeyId } }));
+    const journey = await queryClient.query({ ...getGetJourneyQueryOptions(journeyId), staleTime: "static" });
     if (!journey) {
       throw new Error("The requested journey does not exist");
     }
@@ -25,12 +22,12 @@ function JourneyDetailsComponent() {
   const { journeyId } = Route.useParams();
   const { journey: initialData } = Route.useLoaderData();
   const { data: journey } = useQuery({
-    ...findJourneyByIdOptions({ path: { id: journeyId } }),
+    ...getGetJourneyQueryOptions(journeyId),
     initialData,
     refetchInterval: query => (query.state.data?.lastSeenTime ? false : 30_000),
   });
   const { data: vehicleComposition } = useQuery({
-    ...findVehicleCompositionByJourneyIdOptions({ path: { id: journeyId } }),
+    ...getGetJourneyVehiclesQueryOptions(journeyId),
     enabled: query => {
       if (query.state.data) {
         return !!journey?.firstSeenTime && query.state.data.status !== "REAL";
@@ -47,7 +44,6 @@ function JourneyDetailsComponent() {
   }
 
   // map the events along the journey route into [arrival, departure] event pairs
-  const firstEvent = journey.events[0];
   const stops = journey.events.reduce(
     (acc, event) => {
       if (event.type === "ARRIVAL") {
@@ -67,7 +63,7 @@ function JourneyDetailsComponent() {
 
       return acc;
     },
-    [] as [JourneyEventDto | undefined, JourneyEventDto | undefined][],
+    [] as [JourneyEvent | undefined, JourneyEvent | undefined][],
   );
 
   // formats the given iso date/time in the server timezone using the optionally provided format
@@ -76,7 +72,7 @@ function JourneyDetailsComponent() {
 
   return (
     <>
-      <title>{`${firstEvent.transport.category} ${firstEvent.transport.number} - SIT`}</title>
+      <title>{`${journey.transport.category} ${journey.transport.number} - SIT`}</title>
       <div className="bg-gray-100 p-2 min-h-dvh w-full">
         <div className={"hidden lg:block"}>
           <JourneyBaseInfo journey={journey} composition={vehicleComposition} timeFormatter={timeFormatter} />

@@ -3,7 +3,7 @@ import { type FC, memo, useState } from "react";
 import { MdOutlineLocationOn, MdOutlinePsychology, MdPersonOutline } from "react-icons/md";
 import { Marker, Popup } from "react-map-gl/maplibre";
 import type { DispatchPostUpdateFrame } from "@/api/proto/event_bus_pb.ts";
-import type { SimRailUserDto } from "@/api/rest";
+import type { UserDetails } from "@/api/rest/model";
 import type { DispatchPostBaseData } from "@/hooks/useLiveDispatchPostData.tsx";
 import type { NatsSyncedEntry } from "@/hooks/useNatsSyncedList.tsx";
 import { useUserData } from "@/hooks/useUserData.tsx";
@@ -26,7 +26,7 @@ const mapDifficultyName = (difficulty: number): string => difficultyNames.at(dif
  * Formats the name of the given user. If no user is given, undefined is returned.
  * @param user the user to format the display name of.
  */
-const formatUserName = (user?: SimRailUserDto): string | undefined =>
+const formatUserName = (user?: UserDetails): string | undefined =>
   user?.location ? `${user.name} (${user.location})` : user?.name;
 
 export const DispatchPostMarker: FC<{

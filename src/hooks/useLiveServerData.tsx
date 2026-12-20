@@ -6,12 +6,13 @@ import {
   type ServerUpdateFrame,
   ServerUpdateFrameSchema,
 } from "@/api/proto/event_bus_pb.ts";
-import { findServerById, listServers, type SimRailServerDto } from "@/api/rest";
+import { getServer, listServers } from "@/api/rest/endpoints.ts";
+import type { Server } from "@/api/rest/model";
 import { useNatsSyncedList } from "@/hooks/useNatsSyncedList.tsx";
 
 export type ServerBaseData = {
   code: string;
-  region: SimRailServerDto["region"];
+  region: Server["region"];
 };
 
 export const useLiveServerData = (serverId?: string) => {
@@ -22,8 +23,8 @@ export const useLiveServerData = (serverId?: string) => {
   );
 
   const snapshotLoader = useCallback(async (): Promise<[ServerBaseData, ServerUpdateFrame][]> => {
-    const servers = await listServers({ query: { includeOffline: true } });
-    return (servers ?? [])
+    const servers = await listServers();
+    return servers
       .filter(server => !serverId || server.id === serverId)
       .map(server => {
         const baseData: ServerBaseData = {
@@ -43,7 +44,7 @@ export const useLiveServerData = (serverId?: string) => {
             tags: server.tags,
             online: server.online,
             scenery: server.scenery,
-            spokenLanguage: server.spokenLanguage ?? undefined,
+            spokenLanguage: server.language,
             utcOffsetSeconds: BigInt(server.utcOffsetHours * 3600),
           },
         });
@@ -52,7 +53,7 @@ export const useLiveServerData = (serverId?: string) => {
       });
   }, [serverId]);
   const baseDataLoader = useCallback(async (id: string): Promise<ServerBaseData> => {
-    const server = await findServerById({ throwOnError: true, path: { id } });
+    const server = await getServer(id);
     return {
       code: server.code,
       region: server.region,

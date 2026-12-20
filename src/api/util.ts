@@ -1,9 +1,4 @@
-import { client } from "@/api/rest/client.gen.ts";
-
-/**
- * Backend url used in production, only used as a fallback.
- */
-const prodBackendUrl = "https://apis.simrail.tools";
+import { apiBaseUrl } from "@/api/http.ts";
 
 /**
  * Production URI for connecting to the NATS backend.
@@ -18,8 +13,7 @@ export function resolveNatsBackendUrl(): string {
     return prodNatsUrl;
   }
 
-  const restBaseUrl = client.getConfig().baseUrl ?? prodBackendUrl;
-  const parsedBaseUrl = new URL(restBaseUrl);
+  const parsedBaseUrl = new URL(apiBaseUrl);
   if (parsedBaseUrl.hostname !== "localhost") {
     // development environment, but not local. use production NATS instance
     return prodNatsUrl;

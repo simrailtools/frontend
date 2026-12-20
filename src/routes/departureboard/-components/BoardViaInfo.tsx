@@ -1,9 +1,9 @@
 import { type FC, Fragment, type JSX, useEffect, useMemo, useRef, useState } from "react";
-import type { BoardViaEventDto } from "@/api/rest";
+import type { BoardViaEvent } from "@/api/rest/model";
 import { cn } from "@/lib/utils.ts";
 
 type BoardViaInfoProps = {
-  via: BoardViaEventDto[];
+  via: BoardViaEvent[];
 };
 
 export const BoardViaInfo: FC<BoardViaInfoProps> = ({ via }) => {
@@ -67,8 +67,8 @@ export const BoardViaInfo: FC<BoardViaInfoProps> = ({ via }) => {
  * Creates an element array for the via stops to display.
  * @param via all via stops for the board entry.
  */
-const createViaElements = (via: BoardViaEventDto[]): JSX.Element[] => {
-  const viaWithPassengerChange = via.filter(entry => entry.passengerChange);
+const createViaElements = (via: BoardViaEvent[]): JSX.Element[] => {
+  const viaWithPassengerChange = via.filter(entry => entry.passengerStop);
   const relevantVia = viaWithPassengerChange.length ? viaWithPassengerChange : via;
 
   const maxIndex = relevantVia.length - 2;

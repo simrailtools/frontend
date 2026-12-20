@@ -1,5 +1,6 @@
 import { create, fromBinary } from "@bufbuild/protobuf";
 import { useCallback } from "react";
+import { fetchAllPages } from "@/api/pagination.ts";
 import {
   type DispatchPostRemoveFrame,
   DispatchPostRemoveFrameSchema,
@@ -7,16 +8,29 @@ import {
   DispatchPostUpdateFrameSchema,
   UserPlatform,
 } from "@/api/proto/event_bus_pb.ts";
-import { findDispatchPostById, findDispatchPosts, type GeoPositionDto } from "@/api/rest";
+import { getDispatchPost, listDispatchPosts } from "@/api/rest/endpoints.ts";
+import type { DispatchPost, GeoPosition } from "@/api/rest/model";
 import { useNatsSyncedList } from "@/hooks/useNatsSyncedList.tsx";
 
 export type DispatchPostBaseData = {
   name: string;
   pointId: string;
-  position: GeoPositionDto;
-  images: string[];
+  position: GeoPosition;
+  imageUrls: string[];
   difficulty: number;
 };
+
+/**
+ * Extracts the base data of the given dispatch post.
+ * @param post the post to extract the base data of.
+ */
+const toBaseData = (post: DispatchPost): DispatchPostBaseData => ({
+  name: post.name,
+  pointId: post.pointId,
+  position: post.position,
+  imageUrls: post.imageUrls,
+  difficulty: post.difficulty,
+});
 
 export const useLiveDispatchPostData = (serverId: string, postId?: string) => {
   const removeIdExtractor = useCallback((frame: DispatchPostRemoveFrame) => frame.postId, []);
@@ -26,17 +40,13 @@ export const useLiveDispatchPostData = (serverId: string, postId?: string) => {
   );
 
   const snapshotLoader = useCallback(async (): Promise<[DispatchPostBaseData, DispatchPostUpdateFrame][]> => {
-    const dispatchPosts = await findDispatchPosts({ query: { serverId, limit: 250, deleted: false } });
-    return (dispatchPosts?.items ?? [])
+    const dispatchPosts = await fetchAllPages(cursor =>
+      listDispatchPosts({ serverId, deleted: false, limit: 100, cursor }),
+    );
+    return dispatchPosts
       .filter(post => !postId || post.id === postId)
       .map(post => {
-        const baseData: DispatchPostBaseData = {
-          name: post.name,
-          pointId: post.pointId,
-          position: post.position,
-          images: post.images,
-          difficulty: post.difficulty,
-        };
+        const baseData = toBaseData(post);
         const liveData = create(DispatchPostUpdateFrameSchema, {
           baseData: {
             timestamp: -1n,
@@ -47,9 +57,9 @@ export const useLiveDispatchPostData = (serverId: string, postId?: string) => {
             foreignId: "",
           },
           dispatchPostData: {
-            dispatcher: post.realtimeData.dispatcher && {
-              id: post.realtimeData.dispatcher.id,
-              platform: UserPlatform[post.realtimeData.dispatcher.platform],
+            dispatcher: post.dispatcher && {
+              id: post.dispatcher.id,
+              platform: UserPlatform[post.dispatcher.platform],
             },
           },
         });
@@ -58,14 +68,8 @@ export const useLiveDispatchPostData = (serverId: string, postId?: string) => {
       });
   }, [serverId, postId]);
   const baseDataLoader = useCallback(async (id: string): Promise<DispatchPostBaseData> => {
-    const post = await findDispatchPostById({ throwOnError: true, path: { id } });
-    return {
-      name: post.name,
-      pointId: post.pointId,
-      position: post.position,
-      images: post.images,
-      difficulty: post.difficulty,
-    };
+    const post = await getDispatchPost(id);
+    return toBaseData(post);
   }, []);
 
   const updateFrameDecoder = useCallback((data: Uint8Array) => fromBinary(DispatchPostUpdateFrameSchema, data), []);

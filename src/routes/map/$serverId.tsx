@@ -6,11 +6,13 @@ import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 import { type FC, useEffect, useMemo } from "react";
 import { AttributionControl, Layer, Map as MapLibreMap, Source } from "react-map-gl/maplibre";
 import { z } from "zod";
+import { fetchAllPages } from "@/api/pagination.ts";
 import {
-  findServerByCodeOptions,
-  findServerByIdOptions,
-  listPointsOptions,
-} from "@/api/rest/@tanstack/react-query.gen.ts";
+  getGetServerByCodeQueryOptions,
+  getGetServerQueryOptions,
+  getListPointsQueryKey,
+  listPoints,
+} from "@/api/rest/endpoints.ts";
 import { resolveNatsBackendUrl } from "@/api/util.ts";
 import { useLiveDispatchPostData } from "@/hooks/useLiveDispatchPostData.tsx";
 import { useLiveJourneyData } from "@/hooks/useLiveJourneyData.tsx";
@@ -42,8 +44,8 @@ export const Route = createFileRoute("/map/$serverId")({
     const getServer = () => {
       const isServerUniqueId = z.uuid({ version: "v5" }).safeParse(serverId).success;
       return isServerUniqueId
-        ? queryClient.ensureQueryData(findServerByIdOptions({ path: { id: serverId } }))
-        : queryClient.ensureQueryData(findServerByCodeOptions({ path: { code: serverId } }));
+        ? queryClient.query({ ...getGetServerQueryOptions(serverId), staleTime: "static" })
+        : queryClient.query({ ...getGetServerByCodeQueryOptions(serverId), staleTime: "static" });
     };
 
     const server = await getServer();
@@ -91,15 +93,16 @@ const ServerMap: FC<{ serverId: string }> = ({ serverId }) => {
 
   // fetch points located on the map, filter out points that have an associated dispatch post
   const { map: dispatchPostsById } = useLiveDispatchPostData(serverId);
-  const { data: pointsList } = useQuery({
-    ...listPointsOptions({ query: { limit: 10_000 } }),
+  const { data: allPoints } = useQuery({
+    queryKey: [...getListPointsQueryKey(), "all"],
+    queryFn: ({ signal }) => fetchAllPages(cursor => listPoints({ limit: 100, cursor }, { signal })),
     refetchInterval: 5 * 60 * 1000, // 5 minutes
   });
   const points = useMemo(() => {
-    const points = pointsList?.items ?? [];
+    const points = allPoints ?? [];
     const pointsWithDispatchPost = new Set(Array.from(dispatchPostsById.values(), post => post.base.pointId));
     return points.filter(point => !pointsWithDispatchPost.has(point.id));
-  }, [pointsList, dispatchPostsById]);
+  }, [allPoints, dispatchPostsById]);
 
   // map options handling
   const { mapOptions, updateMapOptions } = useMapOptions();

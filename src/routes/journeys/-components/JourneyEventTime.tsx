@@ -1,9 +1,9 @@
 import type { FC } from "react";
-import type { JourneyEventDto } from "@/api/rest";
+import type { JourneyEvent } from "@/api/rest/model";
 import { cn } from "@/lib/utils.ts";
 
 type JourneyEventTimeProps = {
-  event: JourneyEventDto;
+  event: JourneyEvent;
   timeFormatter: (isoTime: string) => string;
 };
 

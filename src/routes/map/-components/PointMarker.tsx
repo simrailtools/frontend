@@ -1,9 +1,9 @@
 import type { FC } from "react";
 import { Marker } from "react-map-gl/maplibre";
-import type { PointInfoDto } from "@/api/rest";
+import type { Point } from "@/api/rest/model";
 import { MapTooltip } from "@/routes/map/-components/MapTooltip.tsx";
 
-export const PointMarker: FC<{ point: PointInfoDto }> = ({ point }) => {
+export const PointMarker: FC<{ point: Point }> = ({ point }) => {
   const { name, position } = point;
   return (
     <Marker longitude={position.longitude} latitude={position.latitude} anchor="center">

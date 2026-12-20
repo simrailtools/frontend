@@ -1,9 +1,9 @@
 import type { FC } from "react";
-import type { BoardStopInfoDto } from "@/api/rest";
+import type { PassengerStop } from "@/api/rest/model";
 
 type BoardPlatformInfoProps = {
-  scheduledStop?: BoardStopInfoDto;
-  realtimeStop?: BoardStopInfoDto;
+  scheduledStop?: PassengerStop;
+  realtimeStop?: PassengerStop;
 };
 
 export const BoardPlatformInfo: FC<BoardPlatformInfoProps> = ({ scheduledStop, realtimeStop }) => {
@@ -31,4 +31,4 @@ export const BoardPlatformInfo: FC<BoardPlatformInfoProps> = ({ scheduledStop, r
  * Formats the given platform info into a human-readable string.
  * @param platformInfo the platform info to format.
  */
-const formatPlatformInfo = (platformInfo: BoardStopInfoDto) => `P: ${platformInfo.platform} T: ${platformInfo.track}`;
+const formatPlatformInfo = (platformInfo: PassengerStop) => `P: ${platformInfo.platform} T: ${platformInfo.track}`;
