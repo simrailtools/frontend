@@ -2,3 +2,10 @@ allowBuilds:
   "@bufbuild/buf": true
   esbuild: true
   protobufjs: true
+permissions:
+  "@tanstack/devtools-vite":
+    skills: false
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/router-plugin":
+    skills: false
