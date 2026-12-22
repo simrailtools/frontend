@@ -1,16 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "schedule:earlyMondays",
-    "group:allNonMajor",
-    ":combinePatchMinorReleases",
-    "customManagers:biomeVersions"
-  ],
+  "extends": ["config:recommended", "group:allNonMajor", ":combinePatchMinorReleases", "customManagers:biomeVersions"],
   "labels": ["t: dependencies"],
   "reviewers": ["derklaro"],
-  "timezone": "UTC",
   "rangeStrategy": "bump",
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 0,
   "rebaseWhen": "conflicted",
   "minimumReleaseAge": "3 days",
   "commitMessagePrefix": "chore: ",
