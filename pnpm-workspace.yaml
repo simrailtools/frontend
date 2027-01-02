@@ -1,7 +1,11 @@
+shellEmulator: true
+blockExoticSubdeps: true
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
 allowBuilds:
-  "@bufbuild/buf": true
   esbuild: true
   protobufjs: true
+  "@bufbuild/buf": true
 permissions:
   "@tanstack/devtools-vite":
     skills: false
