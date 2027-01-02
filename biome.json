@@ -78,7 +78,10 @@
         "useRegexpExec": "error",
         "noMisusedPromises": "error",
         "noFloatingPromises": "error",
-        "useExhaustiveSwitchCases": "error"
+        "useExhaustiveSwitchCases": "error",
+        "noTailwindLegacyImportant": "error",
+        "noUnknownAtRuleDescriptor": "error",
+        "noTailwindConflictingClasses": "warn"
       },
       "suspicious": {
         "noVar": "error",
@@ -128,6 +131,9 @@
     "parser": {
       "tailwindDirectives": true
     }
+  },
+  "tailwind": {
+    "stylesheet": "./src/index.css"
   },
   "yaml": {
     "formatter": {
